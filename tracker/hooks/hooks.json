@@ -1,6 +1,8 @@
 {
   "hooks": {
     "SessionStart": [{ "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/dm-tracker\" hook session-start", "timeout": 10 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/dm-tracker\" hook user-prompt-submit", "timeout": 5 }] }],
+    "PreToolUse": [{ "matcher": "^mcp__plugin_tracker_tracker__.*$", "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/dm-tracker\" hook pre-tool", "timeout": 5 }] }],
     "PostToolUse": [{ "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/dm-tracker\" hook post-tool-use", "timeout": 5 }] }],
     "Stop": [{ "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/dm-tracker\" hook stop", "timeout": 10 }] }],
     "SessionEnd": [{ "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/dm-tracker\" hook session-end", "timeout": 10 }] }]

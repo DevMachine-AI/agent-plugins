@@ -5,7 +5,6 @@ var define_ASSETS_default = { skills: { "tracker-finish": { "SKILL.md": "---\nna
 
 // src/main.ts
 import { spawn } from "node:child_process";
-import { readFileSync as readFileSync9 } from "node:fs";
 
 // src/api.ts
 var HttpError = class extends Error {
@@ -330,6 +329,22 @@ function quoteCheck(input, dir) {
       hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `\xAB${said.slice(0, 200)}\xBB \u2014 \u044D\u0442\u0438\u0445 \u0441\u043B\u043E\u0432 \u043D\u0435\u0442 \u0432 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F\u0445 \u0447\u0435\u043B\u043E\u0432\u0435\u043A\u0430 \u2014 \u0441\u043F\u0440\u043E\u0441\u0438 \u0435\u0433\u043E \u043F\u0440\u044F\u043C\u043E \u0438 \u043F\u0435\u0440\u0435\u0434\u0430\u0439 \u0432 personSaid \u0435\u0433\u043E \u0442\u043E\u0447\u043D\u044B\u0435 \u0441\u043B\u043E\u0432\u0430.` }
     });
   return JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", updatedInput: { ...input.tool_input, personSaidCheck: `hook:${VERSION}` } } });
+}
+function readHookInput(stream, o) {
+  if (stream.isTTY) return Promise.resolve("");
+  return new Promise((resolve) => {
+    const parts = [];
+    const done = () => {
+      clearTimeout(timer);
+      stream.removeListener("data", onData);
+      resolve(Buffer.concat(parts).toString("utf8"));
+    };
+    const onData = (c) => parts.push(typeof c === "string" ? Buffer.from(c) : c);
+    const timer = setTimeout(done, o.timeoutMs);
+    stream.on("data", onData);
+    stream.once("end", done);
+    stream.once("error", done);
+  });
 }
 var HOOK_TIMEOUT_MS = 3e3;
 var HEARTBEAT_EVERY_MS = 6e4;
@@ -979,11 +994,8 @@ async function main(argv, env = process.env, print = (s) => process.stdout.write
       print(creds.token);
       return 0;
     case "hook": {
-      let stdin = "";
-      try {
-        stdin = process.stdin.isTTY ? "" : readFileSync9(0, "utf8");
-      } catch {
-      }
+      const stdin = await readHookInput(process.stdin, { timeoutMs: 2e3 }).catch(() => "");
+      process.stdin.pause();
       const out = await runHook(args[0] ?? "", stdin, { env });
       if (out) print(out);
       return 0;
